@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { RiskBar } from '@/components/RiskBar';
 import { formatDateTime, formatDuration, formatMiles } from '@/lib/format';
-import { RISK_LABELS, riskRank } from '@/lib/risk';
+import { RISK_LABELS, riskRank, riskSummary } from '@/lib/risk';
 import { colors } from '@/theme';
 import type { TripPlanResponseRouteDTO } from '@/types/dto/trips';
 
@@ -27,7 +27,7 @@ export function RouteCard({
     onSelect,
     onPreview,
 }: RouteCardProps) {
-    const textColor = isSelected ? colors.signWhite : colors.asphalt;
+    const textColor = colors.text;
 
     return (
         <ButtonBase
@@ -38,27 +38,27 @@ export function RouteCard({
             onBlur={() => onPreview(false)}
             aria-pressed={isSelected}
             sx={{
-                display: 'block',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                justifyContent: 'flex-start',
                 width: '100%',
                 textAlign: 'left',
-                p: 0.75,
+                p: 0,
                 borderRadius: 2,
                 color: textColor,
-                bgcolor: isSelected ? colors.highwayGreen : colors.signWhite,
-                border: 1,
-                borderColor: isSelected ? colors.highwayGreen : 'divider',
-                '&:hover': { borderColor: colors.highwayGreen },
+                bgcolor: isSelected ? colors.selectedSurface : colors.surface,
+                border: 2,
+                borderColor: isSelected ? colors.primary : 'divider',
+                '&:hover': { borderColor: colors.primary },
                 '&.Mui-focusVisible': {
-                    outline: `3px solid ${colors.laneYellow}`,
+                    outline: `3px solid ${colors.secondary}`,
                 },
             }}
         >
             <Box
                 sx={{
-                    p: 1.5,
-                    borderRadius: 1.5,
-                    border: 2,
-                    borderColor: isSelected ? colors.signWhite : 'transparent',
+                    p: 2.5,
                 }}
             >
                 <Stack
@@ -89,11 +89,23 @@ export function RouteCard({
                     sx={{ alignItems: 'baseline', mt: 0.5, gap: 1 }}
                 >
                     <Typography
-                        sx={{ flex: 1, fontSize: '1.15rem', fontWeight: 700 }}
+                        sx={{
+                            flex: 1,
+                            minWidth: 0,
+                            overflowWrap: 'anywhere',
+                            fontSize: '1.1rem',
+                            fontWeight: 700,
+                        }}
                     >
                         {destinationName}
                     </Typography>
-                    <Typography sx={{ fontSize: '1.6rem', fontWeight: 800 }}>
+                    <Typography
+                        sx={{
+                            fontSize: '1.8rem',
+                            fontWeight: 750,
+                            color: colors.primary,
+                        }}
+                    >
                         {formatMiles(route.distance_miles)}
                     </Typography>
                 </Stack>
@@ -142,10 +154,9 @@ function WorstSpot({ route }: { route: TripPlanResponseRouteDTO }) {
 }
 
 function RiskSummary({ route }: { route: TripPlanResponseRouteDTO }) {
-    const miles = route.miles_by_level;
     return (
         <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-            {`Severe ${Math.round(miles.severe + miles.no_travel)} mi, High ${Math.round(miles.high)} mi, Avg risk ${route.average_risk.toFixed(2)}`}
+            {riskSummary(route)}
         </Typography>
     );
 }
