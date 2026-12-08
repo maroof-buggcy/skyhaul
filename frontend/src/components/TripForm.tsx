@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
+import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 
 import { PlaceSearch } from '@/components/PlaceSearch';
@@ -88,7 +88,32 @@ export function TripForm({ isLoading, error, onSubmit }: TripFormProps) {
     };
 
     return (
-        <Stack component="form" spacing={1} onSubmit={handleSubmit}>
+        <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+                display: 'grid',
+                gap: 2,
+                gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    sm: 'repeat(6, minmax(0, 1fr))',
+                },
+                '& > .MuiAutocomplete-root': {
+                    gridColumn: { sm: 'span 3' },
+                    minWidth: 0,
+                },
+                '& > .MuiTextField-root': {
+                    gridColumn: { sm: 'span 2' },
+                    minWidth: 0,
+                },
+                '& > .MuiAlert-root': { gridColumn: '1 / -1' },
+                '& > .MuiButton-root': {
+                    gridColumn: '1 / -1',
+                    justifySelf: 'center',
+                    width: { xs: '100%', sm: 280 },
+                },
+            }}
+        >
             <PlaceSearch
                 label="From"
                 value={origin}
@@ -150,9 +175,9 @@ export function TripForm({ isLoading, error, onSubmit }: TripFormProps) {
                 size="large"
                 loading={isLoading}
             >
-                Plan routes
+                Explore my routes
             </Button>
-        </Stack>
+        </Box>
     );
 }
 
